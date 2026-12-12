@@ -3,8 +3,8 @@
 Any tad base works: a repository with `tables.toml` and `data/`. The steps below use linux-phone-oco's docs base. The
 base is only read; everything made goes into a folder of your choosing (here `~/tad-dbgate-out`).
 
-You need Docker, DuckDB's command line (`duckdb`, or the one `tad engine` installs), `sqlite3`, and
-[rust-script](https://rust-script.org) for the probe.
+You need Docker and [tad](https://github.com/creation-guidelines/tad-engine) 0.19.0 or later (`tad export`), with
+its engine installed (`tad engine`).
 
 ## 1. Take the base as main has it
 
@@ -20,51 +20,41 @@ git -C ~/Projects/linux-phone-oco/docs fetch origin
 git -C ~/Projects/linux-phone-oco/docs archive origin/main tables.toml data | tar -x -C ~/tad-dbgate-out/base
 ```
 
-## 2. Derive the keys and the files
+## 2. Export it with its keys
 
-Until `tad export` is released, `probe/schema.rs` reads the declaration and writes:
-
-- the DDL with primary and foreign keys;
-- the scripts that fill a `.duckdb` and a `.sqlite` from `data/`.
+`tad export` reads the declaration and writes the base into a file. It is run in the base:
 
 ```bash
-rust-script probe/schema.rs ~/tad-dbgate-out/base/tables.toml ~/tad-dbgate-out/base/data ~/tad-dbgate-out/out
+cd ~/tad-dbgate-out/base
 ```
 
-On linux-phone-oco it says: `44 tables, 32 declared references, 78 foreign keys (30 to an id that is part of a key),
-0 skipped`. `out/relations.txt` lists each one.
-
-**The `.sqlite`**, with the foreign keys: the one DbGate's diagram draws relations from. SQLite refuses a foreign key
-to a column that is not unique while foreign keys are on, which is the case for those 30 keys. So the rows go first
-into a copy without keys, then across with foreign keys off:
+**The `.sqlite`** carries every declared key, foreign keys declared and not enforced. It is the file DbGate's diagram
+draws relations from.
 
 ```bash
-cd ~/tad-dbgate-out/out
+tad export sqlite ~/tad-dbgate-out/out/base.sqlite
 ```
+
+On linux-phone-oco it says:
+
+```
+44 tables, 3488 rows, 43 primary keys, 78 foreign keys, declared and not enforced
+(30 into an id unique only with the rest of its key)
+```
+
+The 30 are references to tables keyed by `(project, id)`: tad names such a row by its `id`.
+
+**The `.duckdb`** carries primary keys only, since DuckDB would enforce the foreign keys. It is for DuckDB's SQL.
 
 ```bash
-sqlite3 base-nofk.sqlite < base.sqlite-nofk.sql
+tad export duckdb ~/tad-dbgate-out/out/base.duckdb
 ```
 
-```bash
-duckdb -c "INSTALL sqlite; LOAD sqlite; ATTACH 'base-nofk.sqlite' AS s (TYPE sqlite); $(cat sqlite-fill.duckdb.sql)"
-```
-
-```bash
-sqlite3 base.sqlite < base.sqlite.sql && sqlite3 base.sqlite < sqlite-copy.sql && rm base-nofk.sqlite
-```
-
-**The `.duckdb`**, primary keys only (DuckDB would enforce the foreign keys): for DuckDB's SQL.
-
-```bash
-duckdb base.duckdb < duckdb-file.sql
-```
-
-Once tad releases `tad export`, these steps become one command per file (backlog `guide-uses-tad-export`).
+A file is replaced only once the new one is whole; a stale journal or `.wal` beside it is removed.
 
 ## 3. Start DbGate on it
 
-From this repository:
+Back in this repository's folder:
 
 ```bash
 bin/dbgate.sh start ~/tad-dbgate-out/out/base.sqlite

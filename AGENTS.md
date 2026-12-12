@@ -3,8 +3,8 @@
 How a tad base is opened in [DbGate](https://github.com/dbgate/dbgate), kept outside tad (decision
 2026-12-12-dbgate-outside-tad): the findings that chose DbGate (`findings.md`, `candidates.md`), a pinned local DbGate
 (`bin/dbgate.sh`), the guide to open any project's base (`guide.md`), and the launcher to come (`tad q next`). DbGate is
-GPL-3.0 and runs as a program of its own; none of its code is here. The keys come from the base's declaration: until
-`tad export duckdb|sqlite` is released (creation-guidelines/tad-engine), `probe/schema.rs` derives them. Licence 0BSD.
+GPL-3.0 and runs as a program of its own; none of its code is here. The keys come from the base's declaration:
+`tad export sqlite|duckdb` (tad 0.19.0 and later) writes them. Licence 0BSD.
 
 | To know | Ask |
 |---|---|

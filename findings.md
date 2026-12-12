@@ -43,7 +43,7 @@ the declaration's keys (built by tad-engine's owner). Everything about DbGate li
 
 ## What a diagram can and cannot show
 
-**The keys come from `tables.toml`:**
+**The keys come from `tables.toml`, written by `tad export` (tad 0.19.0 and later):**
 
 - **Primary keys:** each table's `key`.
 - **Foreign keys:** each `[[rules.references]]`. A reference to several tables gives one key per table.

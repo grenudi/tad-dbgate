@@ -1,0 +1,9 @@
+{
+  "name": "osctrl-dbgate",
+  "private": true,
+  "description": "DbGate's npm build, pinned by this lockfile, run on osctrl's PostgreSQL without Docker (bin/osctrl-dbgate.sh)",
+  "license": "0BSD",
+  "dependencies": {
+    "dbgate-serve": "7.3.7"
+  }
+}

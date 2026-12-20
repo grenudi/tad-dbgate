@@ -1,0 +1,29 @@
+# DbGate on osctrl's PostgreSQL, read-only, on http://127.0.0.1:8811/ - installed by tad-dbgate's
+# bin/osctrl-dbgate.sh (decision 2026-12-20-osctrl-dbgate-native). It connects through the local socket as the
+# PostgreSQL role named like this user, which holds pg_read_all_data only; the connection is marked read-only too.
+[Unit]
+Description=DbGate on osctrl's PostgreSQL, read-only, http://127.0.0.1:8811/
+
+[Service]
+WorkingDirectory=%h/.local/share/osctrl-dbgate/workspace
+Environment=PORT=8811
+Environment=WORKSPACE_DIR=%h/.local/share/osctrl-dbgate/workspace
+# Usage reporting off; the cloud and identity calls go to localhost ports where nothing listens.
+Environment=USAGE_ANALYTICS=false
+Environment=LOCAL_DBGATE_CLOUD=1
+Environment=LOCAL_DBGATE_IDENTITY=1
+Environment=CONNECTIONS=osctrl
+Environment="LABEL_osctrl=osctrl (read-only)"
+Environment=ENGINE_osctrl=postgres@dbgate-plugin-postgres
+Environment=SERVER_osctrl=/run/postgresql
+Environment=PORT_osctrl=5432
+Environment=USER_osctrl=%u
+Environment=DATABASE_osctrl=osctrl
+Environment=READONLY_osctrl=1
+# DbGate's npm build listens on every address; the preload pins it to 127.0.0.1 (IPAddressDeny= is not
+# enforced for user services: tried 2026-12-20, it still answered on the LAN address).
+ExecStart=/usr/bin/node --require %h/.local/share/osctrl-dbgate/listen-on-localhost.js %h/.local/share/osctrl-dbgate/app/node_modules/dbgate-serve/bin/dbgate-serve.js
+Restart=on-failure
+
+[Install]
+WantedBy=default.target
